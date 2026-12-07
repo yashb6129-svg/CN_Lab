@@ -1,47 +1,70 @@
+
 #include <iostream>
 #include <winsock2.h>
 using namespace std;
 
 #pragma comment(lib, "ws2_32.lib")
 
-int main() {
+int main()
+{
     WSADATA wsa;
     WSAStartup(MAKEWORD(2, 2), &wsa);
 
-    SOCKET s = socket(AF_INET, SOCK_STREAM, 0);
+    SOCKET receiver;
+    SOCKADDR_IN addr, senderAddr;
+    int addrLen = sizeof(senderAddr);
 
-    sockaddr_in addr;
+    receiver = socket(AF_INET, SOCK_DGRAM, 0);
+
     addr.sin_family = AF_INET;
-    addr.sin_port = htons(8081);
+    addr.sin_port = htons(8080);
     addr.sin_addr.s_addr = INADDR_ANY;
 
-    bind(s, (sockaddr*)&addr, sizeof(addr));
-    listen(s, 1);
+    bind(receiver, (SOCKADDR*)&addr, sizeof(addr));
 
-    cout << "Waiting for client...\n";
+    cout << "Receiver waiting for frames..." << endl;
 
-    SOCKET c = accept(s, NULL, NULL);
+    int expected = 0;
+    int frame;
+    int n;
 
-    char buffer[100];
+    // First datagram contains total frame count
+    recvfrom(receiver, (char*)&n, sizeof(n), 0,
+             (SOCKADDR*)&senderAddr, &addrLen);
 
-    while (true) {
-        int bytes = recv(c, buffer, sizeof(buffer) - 1, 0);
+    while (expected < n)
+    {
+        int bytes = recvfrom(receiver, (char*)&frame,
+                             sizeof(frame), 0,
+                             (SOCKADDR*)&senderAddr,
+                             &addrLen);
 
-        if (bytes <= 0)
-            break;
+        if (bytes != sizeof(frame))
+            continue;
 
-        buffer[bytes] = '\0';
+        cout << "\nReceived Frame: " << frame;
 
-        if (string(buffer) == "END")
-            break;
+        if (frame == expected)
+        {
+            cout << " - Accepted";
+            expected++;
+        }
+        else
+        {
+            cout << " - Discarded (Out of order)";
+        }
 
-        cout << "Received: " << buffer << endl;
+        int ack = expected - 1;
 
-        send(c, buffer, bytes, 0);
+        sendto(receiver, (char*)&ack, sizeof(ack), 0,
+               (SOCKADDR*)&senderAddr, addrLen);
+
+        cout << "\nCumulative ACK sent: " << ack << endl;
     }
 
-    closesocket(c);
-    closesocket(s);
+    cout << "\nAll frames received successfully.";
+
+    closesocket(receiver);
     WSACleanup();
 
     return 0;
