@@ -4,46 +4,58 @@ using namespace std;
 
 #pragma comment(lib, "ws2_32.lib")
 
-int main() {
+int main()
+{
     WSADATA wsa;
     WSAStartup(MAKEWORD(2, 2), &wsa);
 
-    SOCKET serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+    SOCKET server, client;
+    SOCKADDR_IN addr;
 
-    sockaddr_in serverAddr;
-    serverAddr.sin_family = AF_INET;
-    serverAddr.sin_port = htons(8080);
-    serverAddr.sin_addr.s_addr = INADDR_ANY;
+    server = socket(AF_INET, SOCK_STREAM, 0);
 
-    bind(serverSocket, (sockaddr*)&serverAddr, sizeof(serverAddr));
-    listen(serverSocket, 1);
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(8080);
+    addr.sin_addr.s_addr = INADDR_ANY;
 
-    cout << "Waiting for client...\n";
+    bind(server, (SOCKADDR*)&addr, sizeof(addr));
+    listen(server, 1);
 
-    SOCKET clientSocket = accept(serverSocket, NULL, NULL);
+    cout << "Receiver waiting for sender..." << endl;
 
-    char buffer[100];
+    client = accept(server, NULL, NULL);
 
-    while (true) {
-        int bytes = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
+    cout << "Sender connected!" << endl;
 
-        if (bytes <= 0)
-            break;
+    int expected = 0;
+    char frame;
 
-        buffer[bytes] = '\0';
+    while (recv(client, &frame, 1, 0) > 0)
+    {
+        int seq = frame - '0';
 
-        if (string(buffer) == "END")
-            break;
+        cout << "\nReceived Frame: " << seq;
 
-        cout << "Received frame: " << buffer << endl;
+        if (seq == expected)
+        {
+            cout << "\nFrame accepted.";
 
-        send(clientSocket, "ACK", 3, 0);
+            expected = 1 - expected;
+        }
+        else
+        {
+            cout << "\nDuplicate frame received.";
+        }
+
+        char ack = '0' + expected;
+
+        send(client, &ack, 1, 0);
+
+        cout << "\nACK sent: " << ack << endl;
     }
 
-    cout << "Transmission completed.\n";
-
-    closesocket(clientSocket);
-    closesocket(serverSocket);
+    closesocket(client);
+    closesocket(server);
     WSACleanup();
 
     return 0;
