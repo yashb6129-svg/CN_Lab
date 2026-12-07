@@ -1,48 +1,87 @@
 #include <iostream>
+#include <vector>
 #include <winsock2.h>
 using namespace std;
 
 #pragma comment(lib, "ws2_32.lib")
 
-int main() {
+const int W = 4;
+const int MAX = 10000;
+
+int main()
+{
     WSADATA wsa;
     WSAStartup(MAKEWORD(2, 2), &wsa);
 
-    SOCKET s = socket(AF_INET, SOCK_STREAM, 0);
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, 0);
 
-    sockaddr_in addr;
+    SOCKADDR_IN addr = {}, sender = {};
     addr.sin_family = AF_INET;
     addr.sin_port = htons(8082);
     addr.sin_addr.s_addr = INADDR_ANY;
 
-    bind(s, (sockaddr*)&addr, sizeof(addr));
-    listen(s, 1);
+    bind(s, (SOCKADDR*)&addr, sizeof(addr));
 
-    cout << "Waiting for client...\n";
+    cout << "Receiver waiting for frames..." << endl;
 
-    SOCKET c = accept(s, NULL, NULL);
+    vector<bool> received(MAX + 1, false);
+    int base = 1;
 
-    char buffer[100];
+    while (true)
+    {
+        int frame;
+        int len = sizeof(sender);
 
-    while (true) {
-        int bytes = recv(c, buffer, sizeof(buffer) - 1, 0);
+        int bytes = recvfrom(s, (char*)&frame, sizeof(frame), 0,
+                             (SOCKADDR*)&sender, &len);
 
-        if (bytes <= 0)
+        if (bytes != sizeof(frame))
+            continue;
+
+        if (frame == -1)
             break;
 
-        buffer[bytes] = '\0';
+        cout << "\nReceived Frame: " << frame;
 
-        if (string(buffer) == "END")
-            break;
+        if (frame >= base && frame < base + W && frame <= MAX)
+        {
+            if (!received[frame])
+            {
+                received[frame] = true;
 
-        cout << "Received: " << buffer << endl;
+                if (frame == base)
+                    cout << " - Accepted";
+                else
+                    cout << " - Buffered";
+            }
+            else
+                cout << " - Duplicate";
 
-        send(c, "ACK", 3, 0);
+            // Send individual ACK
+            sendto(s, (char*)&frame, sizeof(frame), 0,
+                   (SOCKADDR*)&sender, len);
+
+            cout << "\nACK sent for Frame: " << frame << endl;
+
+            // Slide receiver window
+            while (base <= MAX && received[base])
+                base++;
+        }
+        else if (frame < base && frame >= 1)
+        {
+            // Resend ACK for duplicate frame
+            sendto(s, (char*)&frame, sizeof(frame), 0,
+                   (SOCKADDR*)&sender, len);
+
+            cout << " - Duplicate, ACK sent again" << endl;
+        }
+        else
+            cout << " - Outside window, discarded" << endl;
     }
 
-    closesocket(c);
+    cout << "\nAll frames received successfully!" << endl;
+
     closesocket(s);
     WSACleanup();
-
     return 0;
 }
