@@ -1,0 +1,47 @@
+1. PING
+Command: ping google.com
+Purpose: Checks connectivity between two devices using ICMP packets.
+
+2. PATHPING
+Command: pathping google.com
+Purpose: Traces the route to a destination and checks packet loss at each hop.
+
+3. IPCONFIG
+Command: ipconfig
+Purpose: Displays the computer's IP address, subnet mask and default gateway.
+
+4. IPCONFIG /ALL
+Command: ipconfig /all
+Purpose: Displays detailed network configuration, including MAC address, IP address, DNS and DHCP information.
+
+5. ARP
+Command: arp -a
+Purpose: Displays the ARP table, which maps IP addresses to MAC addresses.
+
+6. NETSTAT
+Command: netstat
+Purpose: Displays active network connections, local and foreign addresses, ports and connection states.
+
+7. NBTSTAT
+Command: nbtstat -n
+Purpose: Displays local NetBIOS names and NetBIOS over TCP/IP information.
+
+8. NSLOOKUP
+Command: nslookup google.com
+Purpose: Finds the IP address of a domain name using DNS.
+
+9. ROUTE
+Command: route print
+Purpose: Displays the IP routing table, including network destinations and gateways.
+
+10. TRACERT
+Command: tracert google.com
+Purpose: Traces the path taken by packets from source to destination in Windows.
+
+11. TRACEROUTE
+Command: traceroute google.com
+Purpose: Traces the path taken by packets from source to destination in Linux/Unix.
+
+12. NMAP
+Command: nmap 192.168.1.109
+Purpose: Scans a computer to identify open ports, active hosts and running services.

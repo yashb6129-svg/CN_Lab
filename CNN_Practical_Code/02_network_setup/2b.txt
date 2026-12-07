@@ -1,0 +1,120 @@
+# A) Set up a Small Wired and Wireless Network
+
+**Aim:** To create a small wired and wireless network using PCs, laptops, switch and access point.
+
+**Steps:**
+1. Open Cisco Packet Tracer.
+2. Add 2 PCs, 2 laptops, 1 switch and 1 access point.
+3. Connect PCs and access point to the switch using Copper Straight-Through cables.
+4. Install wireless LAN cards in laptops if required.
+5. Configure Access Point SSID as `CollegeWiFi`.
+6. Connect laptops to the wireless network.
+7. Assign IP addresses:
+
+```text
+PC0       192.168.1.1
+PC1       192.168.1.2
+Laptop0   192.168.1.3
+Laptop1   192.168.1.4
+Subnet Mask: 255.255.255.0
+```
+
+8. Test connectivity using:
+
+```bash
+ping 192.168.1.2
+ping 192.168.1.3
+ping 192.168.1.4
+```
+
+**Other commands used:**
+
+```bash
+ipconfig
+ipconfig /all
+ping google.com
+arp -a
+tracert google.com
+nslookup google.com
+netstat
+route print
+pathping google.com
+```
+
+**Result:** Successfully created and tested a small wired and wireless network.
+
+---
+
+# B) Switch and Router Configuration using Cisco Packet Tracer and Switch Port Assignment
+
+**Aim:** To configure a switch and router and assign switch ports using Cisco Packet Tracer.
+
+**Steps:**
+1. Open Cisco Packet Tracer.
+2. Add 2 PCs, 1 Cisco 2960 switch and 1 Cisco 1941 router.
+3. Connect PC0 to Switch Fa0/1.
+4. Connect PC1 to Switch Fa0/2.
+5. Connect Switch Fa0/24 to Router GigabitEthernet0/0 using Copper Straight-Through cables.
+
+**Switch Configuration Commands:**
+
+```bash
+enable
+configure terminal
+hostname CollegeSwitch
+
+interface fastEthernet 0/1
+switchport mode access
+no shutdown
+exit
+
+interface fastEthernet 0/2
+switchport mode access
+no shutdown
+exit
+
+interface fastEthernet 0/24
+no shutdown
+exit
+
+end
+show interfaces status
+```
+
+**Router Configuration Commands:**
+
+```bash
+enable
+configure terminal
+
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+end
+show ip interface brief
+```
+
+**PC IP Configuration:**
+
+```text
+PC0:
+IP Address: 192.168.1.2
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.1.1
+
+PC1:
+IP Address: 192.168.1.3
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.1.1
+```
+
+**Testing Commands:**
+
+```bash
+ping 192.168.1.1
+ping 192.168.1.3
+```
+
+**Result:** Successfully configured the switch and router, assigned switch ports and tested network connectivity.
